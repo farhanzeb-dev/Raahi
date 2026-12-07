@@ -1,43 +1,61 @@
-// Read settings from .env and place them in process.env.
-// Other files use these settings for the port, database connection, and JWT signing.
-const dotenv = require("dotenv");
-dotenv.config();
+// Load values from .env into process.env before other modules read them.
+require("dotenv").config();
 
 const express = require("express");
-const userRoutes = require("./routes/user.routes");
+const cors = require("cors");
 const cookieParser = require("cookie-parser");
-const app = express();
-
-// Middleware prepares incoming request data before it reaches a route.
-// This parser handles form submissions, such as fullname.firstname=Sara.
-app.use(express.urlencoded({ extended: true }));
 
 const connectToDB = require("./db/db");
+const userRoutes = require("./routes/user.routes");
+const riderRoutes = require("./routes/rider.routes");
 
-// Begin connecting to MongoDB when this app is loaded.
-// This starts the connection but does not wait for it to finish.
+const app = express();
+
+// Start the MongoDB connection. The connection helper should handle connection
+// errors, since this call does not block Express from finishing its setup.
 connectToDB();
 
-const cors = require("cors");
+// CORS must run before the routes so it can handle regular requests and
+// browser preflight requests. Credentialed requests need a specific origin;
+// they cannot use a wildcard origin.
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || "http://localhost:3000",
+    credentials: true,
+  })
+);
 
-// Parse JSON request bodies, so route code can read values from req.body.
+// Parse JSON and HTML form request bodies so handlers can read req.body.
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Parse cookies from incoming requests, so auth middleware can read req.cookies.
+// Parse the Cookie header into req.cookies.
 app.use(cookieParser());
 
-// All routes in user.routes.js get the /users prefix.
-// Example: its /login route becomes /users/login.
+// Mount each router under its URL prefix.
+// For example, POST /login in user.routes.js becomes POST /users/login.
 app.use("/users", userRoutes);
+app.use("/riders", riderRoutes);
 
-// CORS lets browser pages from other origins call this API.
-// Since this comes after /users, it may not apply to requests handled by those routes.
-app.use(cors());
-
-// A basic route for checking that the server responds.
+// A small route that can be used to check whether the server is responding.
 app.get("/", (req, res) => {
-  res.send("Hello World!");
+  res.send("Raahi API is running");
 });
 
-// Export the configured app; server.js creates the HTTP server around it.
+// Central error handler. Controllers and middleware call next(error) to send
+// unexpected errors here instead of leaving rejected async operations unhandled.
+app.use((error, req, res, next) => {
+  console.error(error);
+
+  const statusCode =
+    error.statusCode || (error.name === "ValidationError" ? 400 : 500);
+
+  res.status(statusCode).json({
+    message:
+      statusCode === 500 && process.env.NODE_ENV === "production"
+        ? "Internal server error"
+        : error.message || "Something went wrong",
+  });
+});
+
 module.exports = app;

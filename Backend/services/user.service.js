@@ -1,15 +1,25 @@
 const userModel = require("../models/user.model");
 
-// This service handles the database part of user registration.
-// The controller handles the HTTP request and response.
+// Find by email for registration checks. The password remains hidden.
+module.exports.findUserByEmail = async (email) => {
+  return userModel.findOne({ email });
+};
+
+// The login flow explicitly selects the password hash for comparison.
+module.exports.findUserByEmailForLogin = async (email) => {
+  return userModel.findOne({ email }).select("+password");
+};
+
+// Delegate hashing to the model's static method.
+module.exports.hashPassword = async (password) => {
+  return userModel.hashPassword(password);
+};
+
+// Keep database creation in the service rather than the HTTP controller.
 module.exports.registerUser = async ({ fullname, email, password }) => {
-  // Basic guard in case this service is called without these values.
-  if (!fullname || !email || !password) {
-    throw new Error("All fields are required");
+  if (!fullname?.firstname || !email || !password) {
+    throw new Error("First name, email, and password are required");
   }
 
-  // Create a user record in MongoDB and return the saved document.
-  const user = await userModel.create({ fullname, email, password });
-
-  return user;
+  return userModel.create({ fullname, email, password });
 };
