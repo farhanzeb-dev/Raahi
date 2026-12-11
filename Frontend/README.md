@@ -18,7 +18,6 @@ The frontend web application for **Raahi**, a ride-hailing platform connecting *
 
 ```text
 Frontend/
-├── .env                          # Local environment config (VITE_BASE_URL) — keep private
 ├── index.html                    # Root HTML shell
 ├── package.json                  # Dependencies and npm scripts
 └── src/
@@ -36,8 +35,8 @@ Frontend/
     │   └── RiderProtectedWrapper.jsx # Protects Rider-only routes
     ├── context/
     │   ├── useRoleAuth.js        # Shared hook managing token, profile hydration, signIn, signUp, logout
-    │   ├── UserContext.jsx       # React context + useUser() hook for passenger sessions
-    │   └── RiderContext.jsx      # React context + useRider() hook for driver sessions
+    │   ├── UserContext.jsx       # React context + useUser() hook for user sessions
+    │   └── RiderContext.jsx      # React context + useRider() hook for rider sessions
     ├── pages/
     │   ├── Home.jsx              # Welcome landing screen ("/")
     │   ├── UserSignin.jsx        # Passenger sign-in form ("/user/signin")
@@ -180,31 +179,4 @@ If the backend returns an error (`400`, `401`, `409`, `500`) or the server is un
 3. **Route Protection:** `UserProtectedWrapper` and `RiderProtectedWrapper` render `ProtectedGate`, which displays a loading indicator while the profile request runs and redirects unauthenticated visitors to `/user/signin` or `/rider/signin`.
 4. **Sign Out:** Clicking **Sign out** calls `logout()`, which sends `POST /users/logout` or `POST /riders/logout` (blacklisting the JWT on the backend) and clears `token`, `raahi_role`, and React state in a `finally` block.
 
----
 
-## Privacy & Security Practices
-
-- **No Secrets in Client Code or Docs:** Only `VITE_BASE_URL` (the public API base URL) belongs in `Frontend/.env`. Database URIs, `JWT_SECRET`, and private keys stay strictly in `Backend/.env` and are never committed or exposed to the browser.
-- **No Plain-Text Passwords Stored:** Passwords exist only in memory during form submission, are never written to `localStorage`, are hashed with bcrypt on the backend, and are excluded from API responses.
-- **Role-Scoped Sessions:** `raahi_role` prevents a User session from attempting Rider profile hydration (and vice versa).
-- **Explicit CORS & Token Revocation:** Requests use `credentials: "include"` targeting the configured `CLIENT_ORIGIN`, and logging out blacklists the token on the server while wiping local storage.
-
----
-
-## Setup & Scripts
-
-1. Install dependencies inside `Frontend/`:
-   ```bash
-   npm install
-   ```
-2. Configure `Frontend/.env` (pointing to your running backend port):
-   ```env
-   VITE_BASE_URL=http://localhost:4000
-   ```
-   *(Restart the Vite server whenever `.env` changes.)*
-3. Run development, lint, or production build commands:
-   ```bash
-   npm run dev      # Start Vite dev server (default: http://localhost:5173)
-   npm run lint     # Run ESLint across all frontend source files
-   npm run build    # Create optimized production bundle in dist/
-   ```
