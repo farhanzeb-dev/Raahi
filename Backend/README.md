@@ -74,7 +74,7 @@ password), and an authentication token valid for 24 hours.
 #### `400 Bad Request`
 
 One or more request fields failed validation. The response contains an `errors`
-array with validation details, or a message if the email is already registered.
+array with validation details.
 
 ```json
 {
@@ -89,18 +89,10 @@ array with validation details, or a message if the email is already registered.
 }
 ```
 
-For an already-registered email, the response is:
-
-```json
-{
-  "message": "Rider with this email already exists"
-}
-```
-
 #### `409 Conflict`
 
-A concurrent registration may create the same email after the initial
-duplicate check. In that case, the response is:
+An account already uses this email address. A duplicate created by simultaneous
+requests receives the same response.
 
 ```json
 {
@@ -147,6 +139,21 @@ authentication token valid for 24 hours. A `token` cookie is also set.
 ```json
 {
   "message": "Login successful",
+  "rider": {
+    "_id": "<rider-id>",
+    "fullname": {
+      "firstname": "Jane",
+      "lastname": "Doe"
+    },
+    "email": "jane@example.com",
+    "status": "unavailable",
+    "vehicle": {
+      "color": "blue",
+      "plate": "ABC123",
+      "capacity": 4,
+      "vehicleType": "car"
+    }
+  },
   "token": "<authentication-token>"
 }
 ```
@@ -242,7 +249,7 @@ The message varies depending on the cause. A missing token returns
 
 Blacklists the authenticated rider token and clears the `token` cookie.
 
-- **Endpoint:** `GET /riders/logout`
+- **Endpoint:** `POST /riders/logout`
 - **Authentication:** Required
 - **Request body:** None
 
@@ -328,6 +335,17 @@ One or more request fields failed validation. The response contains an `errors` 
 }
 ```
 
+#### `409 Conflict`
+
+An account already uses this email address. A duplicate created by simultaneous
+requests receives the same response.
+
+```json
+{
+  "message": "A user with this email already exists"
+}
+```
+
 Unexpected database or server errors are not converted into a registration-specific response by this endpoint and are handled by the application's Express error handling.
 
 ## Log in a user
@@ -352,7 +370,7 @@ Send a JSON object with the following shape:
 | Field | Required | Requirements |
 | --- | --- | --- |
 | `email` | Yes | Must be a valid email address |
-| `password` | Yes | At least 6 characters |
+| `password` | Yes | Must be a string |
 
 ### Responses
 
