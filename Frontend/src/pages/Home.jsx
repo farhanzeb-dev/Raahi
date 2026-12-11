@@ -39,7 +39,7 @@ const Home = () => {
       {/* Welcome & CTA panel: bottom sheet on mobile/tablet portrait, left column on desktop */}
       <section
         aria-labelledby="raahi-welcome-heading"
-        className="relative z-10 -mt-5 rounded-t-[24px] border-t border-[#0B3B3C]/10 bg-[#FAFDFB] px-5 pt-7 pb-8 shadow-[0_-12px_32px_rgba(11,43,44,0.1)] sm:px-10 sm:pt-9 sm:pb-11 lg:order-1 lg:col-span-5 lg:mt-0 lg:flex lg:flex-col lg:justify-between lg:rounded-none lg:border-t-0 lg:px-12 lg:py-12 lg:shadow-none xl:px-16 xl:py-14"
+        className="relative z-10 -mt-5 rounded-t-3xl border-t border-[#0B3B3C]/10 bg-[#FAFDFB] px-5 pt-7 pb-8 shadow-[0_-12px_32px_rgba(11,43,44,0.1)] sm:px-10 sm:pt-9 sm:pb-11 lg:order-1 lg:col-span-5 lg:mt-0 lg:flex lg:flex-col lg:justify-between lg:rounded-none lg:border-t-0 lg:px-12 lg:py-12 lg:shadow-none xl:px-16 xl:py-14"
       >
         <header className="hidden lg:block">
           <RaahiBrand />
@@ -48,7 +48,7 @@ const Home = () => {
         <div className="mx-auto w-full max-w-xl lg:mx-0 lg:my-auto lg:max-w-md">
           <h1
             id="raahi-welcome-heading"
-            className="text-[24px] leading-[1.15] font-bold tracking-[-0.025em] text-[#0B2B2C] min-[375px]:text-[26px] sm:text-[32px] lg:text-[42px] lg:leading-[1.08] xl:text-[46px]"
+            className="text-[24px] leading-[1.15] font-bold tracking-tight text-[#0B2B2C] min-[375px]:text-[26px] sm:text-[32px] lg:text-[42px] lg:leading-[1.08] xl:text-[46px]"
           >
             Get started with Raahi
           </h1>
